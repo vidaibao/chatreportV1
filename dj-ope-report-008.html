@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DJ Report" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='40' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='22' font-weight='700'%3EDJ%3C/text%3E%3C/svg%3E"
+  />
+  <title>DJ Report (Step 1-4)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --tap: 44px;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    h3 {
+      margin: 12px 0 6px;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row + .row {
+      margin-top: 8px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input.grow {
+      flex: 1 1 180px;
+      width: auto;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    textarea.segment-editor {
+      min-height: 110px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    button {
+      min-height: var(--tap);
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    button.active-choice {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    button.icon-btn {
+      min-width: var(--tap);
+      padding: 0 10px;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .warn-text {
+      font-size: 0.85rem;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .status-banner {
+      font-size: 0.9rem;
+      background: var(--ok-soft);
+      border: 1px solid #bbf7d0;
+      color: var(--ok);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: var(--tap);
+      justify-content: center;
+    }
+
+    .item-title {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .item-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    .badge.primary-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge.copied-badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.next-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge.warn-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge.edited-badge {
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .summary-box p {
+      margin: 4px 0;
+    }
+
+    .segment-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .segment-card.next-segment {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    }
+
+    .segment-card.copied-segment {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .segment-card.placeholder-warn {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .segment-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segment-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .option-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    details summary {
+      min-height: var(--tap);
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .details-body {
+      padding-top: 10px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5 14V8l2-2h10l2 2v6h-2v-2H7v2H5zm2-4h10l-1-2H8l-1 2zm0 5.5a1.5 1.5 0 110 3 1.5 1.5 0 010-3zm10 0a1.5 1.5 0 110 3 1.5 1.5 0 010-3z" fill="#ffffff"/>
+          </svg>
+        </div>
+        <h1>DJ Report</h1>
+      </div>
+      <span class="badge" id="storage-badge">localStorage</span>
+    </header>
+
+    <div class="status-banner" id="status-banner" role="status" aria-live="polite"></div>
+
+    <!-- VIEW 1: 運行作成・設定 -->
+    <div id="setup-view">
+      <!-- 1. 車両選択・主報告車両順 ( mục chọn xe gắn vào section 1 ) -->
+      <section class="card" aria-labelledby="sec-vehicles">
+        <h2 id="sec-vehicles">1. 車両選択・主報告車両順</h2>
+
+        <div class="row">
+          <input
+            type="text"
+            id="vehicle-new-input"
+            class="grow"
+            inputmode="numeric"
+            pattern="\d{4}"
+            maxlength="4"
+            placeholder="4桁の車両番号を追加 (例: 4253)"
+            autocomplete="off"
+          />
+          <button type="button" class="primary" id="btn-add-vehicle">車両を追加</button>
+        </div>
+
+        <div class="list" id="vehicle-select-list"></div>
+
+        <div style="margin-top:12px;">
+          <strong>選択中車両の順序 (先頭＝主報告車両):</strong>
+          <div class="list" id="ordered-vehicle-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. 地点追加・選択 -->
+      <section class="card" aria-labelledby="sec-locations">
+        <h2 id="sec-locations">2. 地点の追加・選択</h2>
+
+        <div class="row">
+          <input
+            type="text"
+            id="loc-full-input"
+            class="grow"
+            placeholder="地点名 (例: 羽田空港第1ターミナル)"
+            autocomplete="off"
+          />
+          <input
+            type="text"
+            id="loc-short-input"
+            class="grow"
+            placeholder="短縮名 (任意・8文字推奨)"
+            autocomplete="off"
+          />
+          <button type="button" class="primary" id="btn-add-loc">追加</button>
+        </div>
+        <div id="loc-short-warn" class="warn-text" style="display:none;"></div>
+
+        <div class="row">
+          <input
+            type="search"
+            id="loc-search-input"
+            placeholder="地点を検索..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="list" id="location-master-list"></div>
+
+        <details style="margin-top:12px;">
+          <summary>複数行ペーストで一括追加 (1行1地点 / `フル名 | 短縮名`)</summary>
+          <div class="details-body">
+            <textarea
+              id="loc-bulk-textarea"
+              placeholder="例:&#10;成田空港第1 | 成田T1&#10;銀座シックス&#10;品川駅 | 品川"
+            ></textarea>
+            <div class="row">
+              <button type="button" class="primary" id="btn-bulk-add-loc">一括追加</button>
+            </div>
+          </div>
+        </details>
+
+        <div style="margin-top:14px;">
+          <strong>選択中のルート (追加順・末尾＝降車地 / 同一地点の重複可):</strong>
+          <div class="list" id="selected-route-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. 報告先 (1つ選択) & 作成前確認 -->
+      <section class="card" aria-labelledby="sec-summary">
+        <h2 id="sec-summary">3. 報告先 (1つ選択) &amp; 作成前確認</h2>
+
+        <div class="row" id="setup-report-target-group" role="group" aria-label="報告先選択">
+          <button type="button" data-target="none">なし</button>
+          <button type="button" data-target="coordinator">ハンドリング者</button>
+          <button type="button" data-target="bl">BL</button>
+        </div>
+
+        <div class="summary-box" id="trip-summary-box" style="margin-top:12px;"></div>
+
+        <div class="row">
+          <button type="button" class="primary" id="btn-create-trip">作成</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: 進行中トリップ・帰庫オプション・手修正・コピー -->
+    <div id="trip-view" style="display:none;">
+      <section class="card">
+        <h2>進行中の運行 (ルート・車両ロック中)</h2>
+        <div class="summary-box" id="active-trip-meta"></div>
+
+        <div class="option-panel" style="margin-top:12px;">
+          <h3>報告先 (1つ選択)</h3>
+          <div class="row" id="trip-report-target-group" role="group" aria-label="進行中報告先選択">
+            <button type="button" data-target="none">なし</button>
+            <button type="button" data-target="coordinator">ハンドリング者</button>
+            <button type="button" data-target="bl">BL</button>
+          </div>
+
+          <h3>帰庫オプション (主報告車両 {fuel} / {carwash} / {maintenance})</h3>
+
+          <div class="hint" style="margin-top:0;">燃料（弱／強 ＋ 半角2桁分数）:</div>
+          <div class="row" id="fuel-strength-group" role="group" aria-label="燃料強弱">
+            <button type="button" data-strength="弱">弱</button>
+            <button type="button" data-strength="強">強</button>
+          </div>
+          <div class="row" id="fuel-fraction-group" role="group" aria-label="燃料分数">
+            <button type="button" data-fraction="1/4">1/4</button>
+            <button type="button" data-fraction="2/4">2/4</button>
+            <button type="button" data-fraction="3/4">3/4</button>
+            <button type="button" data-fraction="4/4">4/4</button>
+          </div>
+
+          <div class="hint">洗車:</div>
+          <div class="row" id="carwash-group" role="group" aria-label="洗車選択">
+            <button type="button" data-carwash="洗車：要">洗車：要</button>
+            <button type="button" data-carwash="洗車：不要">洗車：不要</button>
+          </div>
+
+          <div class="hint">メンテナンス (帰庫・完了で連動):</div>
+          <div class="row" id="maintenance-group" role="group" aria-label="メンテナンス選択">
+            <button type="button" data-maintenance="メンテナンス">メンテナンス</button>
+            <button type="button" data-maintenance="車内メンテナンス">車内メンテナンス</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <button type="button" class="danger" id="btn-cancel-trip">Cancel trip</button>
+          <button type="button" class="primary" id="btn-new-trip" style="display:none;">New trip</button>
+        </div>
+        <div class="hint">※ 手修正済みブロックに影響する設定変更時は確認ダイアログが表示されます。</div>
+      </section>
+
+      <section class="card">
+        <h2>報告ブロック一覧 (直接編集・ワンタップコピー)</h2>
+        <div class="list" id="segments-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <textarea id="copy-fallback" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "dj_ope_report_state_v1";
+      var SCHEMA_VERSION = 6;
+      var SHORT_NAME_WARN_LEN = 8;
+
+      var DEFAULT_TEMPLATES = {
+        inspection_start: "{plate}\n日常点検開始",
+        inspection_done: "{plate}\n日常点検完了\n{place}へ向かいます",
+        arrive_pickup: "{plate}\n{place}に到着\n待機する",
+        onboard_depart: "{plate}\nお客様乗車\n{next_place}へ向かいます",
+        arrive_dropoff: "{plate}\n{place}に到着\nお客様下車\n忘れ物なし\n営業所に戻ります",
+        at_office: "{plate}\n帰庫\nガス： {fuel}\n{carwash}\n{maintenance}入ります",
+        maintenance_done: "{plate}\n{maintenance}完了",
+        coordinator_line: "ハンドリング者に報告済み",
+        bl_line: "BLに報告済み"
+      };
+
+      var VALID_TARGETS = ["none", "coordinator", "bl"];
+      var APPEND_LINE_TYPES = ["arrive_pickup", "onboard_depart", "arrive_dropoff"];
+      var VALID_STRENGTHS = ["弱", "強"];
+      var VALID_FRACTIONS = ["1/4", "2/4", "3/4", "4/4"];
+      var VALID_CARWASH = ["洗車：要", "洗車：不要"];
+      var VALID_MAINTENANCE = ["メンテナンス", "車内メンテナンス"];
+
+      var state = null;
+      var statusTimer = null;
+
+      function hasItem(arr, val) {
+        return arr.indexOf(val) !== -1;
+      }
+
+      function countChars(str) {
+        return Array.from(String(str || "")).length;
+      }
+
+      function normalizePlate(raw) {
+        var s = String(raw || "").trim();
+        return /^\d{4}$/.test(s) ? s : null;
+      }
+
+      function toHalfWidthFraction(raw) {
+        var converted = String(raw || "")
+          .replace(/[０-９]/g, function (ch) {
+            return String.fromCharCode(ch.charCodeAt(0) - 0xfee0);
+          })
+          .replace(/／/g, "/")
+          .trim();
+        return hasItem(VALID_FRACTIONS, converted) ? converted : "2/4";
+      }
+
+      function formatFuel(strength, fraction) {
+        var st = hasItem(VALID_STRENGTHS, strength) ? strength : "弱";
+        var fr = toHalfWidthFraction(fraction);
+        return st + " " + fr;
+      }
+
+      function parseFuel(rawFuel) {
+        var str = String(rawFuel || "").trim();
+        var strength = str.indexOf("強") === 0 ? "強" : "弱";
+        var match = str.match(/[0-9０-９]+\s*[/／]\s*[0-9０-９]+/);
+        var fraction = toHalfWidthFraction(match ? match[0] : "2/4");
+        return { strength: strength, fraction: fraction };
+      }
+
+      function normalizeOptions(rawOpt) {
+        var opt = rawOpt && typeof rawOpt === "object" ? rawOpt : {};
+        var parsed = parseFuel(opt.fuel);
+        var st = hasItem(VALID_STRENGTHS, opt.fuelStrength) ? opt.fuelStrength : parsed.strength;
+        var fr = toHalfWidthFraction(opt.fuelFraction || parsed.fraction);
+        var cw = hasItem(VALID_CARWASH, opt.carwash) ? opt.carwash : "洗車：要";
+        var mt = hasItem(VALID_MAINTENANCE, opt.maintenance) ? opt.maintenance : "メンテナンス";
+        return {
+          fuelStrength: st,
+          fuelFraction: fr,
+          fuel: formatFuel(st, fr),
+          carwash: cw,
+          maintenance: mt
+        };
+      }
+
+      function createDefaultState() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          vehicles: [],
+          locations: [],
+          templates: Object.assign({}, DEFAULT_TEMPLATES),
+          lastSelection: {
+            vehicles: [],
+            locations: [],
+            reportTarget: "none"
+          },
+          trip: null
+        };
+      }
+
+      function normalizeState(raw) {
+        var base = createDefaultState();
+        if (!raw || typeof raw !== "object") {
+          return base;
+        }
+
+        var vList = [];
+        if (Array.isArray(raw.vehicles)) {
+          for (var i = 0; i < raw.vehicles.length; i += 1) {
+            var p = normalizePlate(raw.vehicles[i]);
+            if (p && !hasItem(vList, p)) {
+              vList.push(p);
+            }
+          }
+        }
+        base.vehicles = vList;
+
+        var lList = [];
+        var seenIds = {};
+        if (Array.isArray(raw.locations)) {
+          for (var j = 0; j < raw.locations.length; j += 1) {
+            var item = raw.locations[j];
+            if (!item || typeof item !== "object") continue;
+            var fullName = String(item.full_name

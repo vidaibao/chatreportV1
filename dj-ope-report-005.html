@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DJ Report" />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cpath d='M16 40V22l6-6h20l6 6v18h-4v-3H20v3h-4zm6-11h20l-2-6H24l-2 6zm-1 5a2.5 2.5 0 100-5 2.5 2.5 0 000 5zm22 0a2.5 2.5 0 100-5 2.5 2.5 0 000 5z' fill='%23ffffff'/%3E%3C/svg%3E"
+  />
+  <title>DJ Report (Step 1-3)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --tap: 44px;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 28px);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 0;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .row + .row {
+      margin-top: 8px;
+    }
+
+    input[type="text"],
+    input[type="search"],
+    textarea,
+    select {
+      width: 100%;
+      min-height: var(--tap);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input.grow {
+      flex: 1 1 180px;
+      width: auto;
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    button {
+      min-height: var(--tap);
+      padding: 0 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    button:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    button.active-choice {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    button.icon-btn {
+      min-width: var(--tap);
+      padding: 0 10px;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .warn-text {
+      font-size: 0.85rem;
+      color: var(--warn);
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+    }
+
+    .status-banner {
+      font-size: 0.9rem;
+      background: var(--ok-soft);
+      border: 1px solid #bbf7d0;
+      color: var(--ok);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .status-banner.show {
+      display: block;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .item-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: var(--tap);
+      justify-content: center;
+    }
+
+    .item-title {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .item-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #1e293b;
+      white-space: nowrap;
+    }
+
+    .badge.primary-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .badge.copied-badge {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .badge.next-badge {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .badge.warn-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+
+    .summary-box p {
+      margin: 4px 0;
+    }
+
+    .segment-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .segment-card.next-segment {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+    }
+
+    .segment-card.copied-segment {
+      background: #f0fdf4;
+      border-color: #86efac;
+    }
+
+    .segment-card.placeholder-warn {
+      border-color: #f59e0b;
+      background: #fffbeb;
+    }
+
+    .segment-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segment-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .segment-preview {
+      white-space: pre-line;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+
+    details summary {
+      min-height: var(--tap);
+      display: flex;
+      align-items: center;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .details-body {
+      padding-top: 10px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>DJ Report</h1>
+      <span class="badge" id="storage-badge">localStorage</span>
+    </header>
+
+    <div class="status-banner" id="status-banner" role="status" aria-live="polite"></div>
+
+    <!-- VIEW 1: 運行作成・設定 -->
+    <div id="setup-view">
+      <!-- 1. 車両選択・順序 (画面最上部) -->
+      <section class="card" aria-labelledby="sec-vehicles">
+        <h2 id="sec-vehicles">1. 車両選択・主報告車両順</h2>
+
+        <div class="list" id="vehicle-select-list"></div>
+
+        <div style="margin-top:12px;">
+          <strong>選択中車両の順序 (先頭＝主報告車両):</strong>
+          <div class="list" id="ordered-vehicle-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. 地点追加・選択 -->
+      <section class="card" aria-labelledby="sec-locations">
+        <h2 id="sec-locations">2. 地点の追加・選択</h2>
+
+        <div class="row">
+          <input
+            type="text"
+            id="loc-full-input"
+            class="grow"
+            placeholder="地点名 (例: 羽田空港第1ターミナル)"
+            autocomplete="off"
+          />
+          <input
+            type="text"
+            id="loc-short-input"
+            class="grow"
+            placeholder="短縮名 (任意・8文字推奨)"
+            autocomplete="off"
+          />
+          <button type="button" class="primary" id="btn-add-loc">追加</button>
+        </div>
+        <div id="loc-short-warn" class="warn-text" style="display:none;"></div>
+
+        <div class="row">
+          <input
+            type="search"
+            id="loc-search-input"
+            placeholder="地点を検索..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="list" id="location-master-list"></div>
+
+        <details style="margin-top:12px;">
+          <summary>複数行ペーストで一括追加 (1行1地点 / `フル名 | 短縮名`)</summary>
+          <div class="details-body">
+            <textarea
+              id="loc-bulk-textarea"
+              placeholder="例:&#10;成田空港第1 | 成田T1&#10;銀座シックス&#10;品川駅 | 品川"
+            ></textarea>
+            <div class="row">
+              <button type="button" class="primary" id="btn-bulk-add-loc">一括追加</button>
+            </div>
+          </div>
+        </details>
+
+        <div style="margin-top:14px;">
+          <strong>選択中のルート (末尾＝降車地 / 同一地点の重複可):</strong>
+          <div class="list" id="selected-route-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. 報告先 (1つ選択) & 作成前確認 -->
+      <section class="card" aria-labelledby="sec-summary">
+        <h2 id="sec-summary">3. 報告先 (1つ選択) &amp; 作成前確認</h2>
+
+        <div class="row" id="report-target-group" role="group" aria-label="報告先選択">
+          <button type="button" data-target="none">なし</button>
+          <button type="button" data-target="coordinator">ハンドリング者</button>
+          <button type="button" data-target="bl">BL</button>
+        </div>
+
+        <div class="summary-box" id="trip-summary-box" style="margin-top:12px;"></div>
+
+        <div class="row">
+          <button type="button" class="primary" id="btn-create-trip">作成</button>
+        </div>
+      </section>
+
+      <!-- 4. 設定 (4桁車両番号管理・iOS案内) -->
+      <section class="card" aria-labelledby="sec-settings">
+        <details open>
+          <summary id="sec-settings">4. 設定 (4桁車両番号管理・iOS案内)</summary>
+          <div class="details-body">
+            <div class="row">
+              <input
+                type="text"
+                id="vehicle-new-input"
+                class="grow"
+                inputmode="numeric"
+                pattern="\d{4}"
+                maxlength="4"
+                placeholder="4桁の車両番号 (例: 4253)"
+                autocomplete="off"
+              />
+              <button type="button" class="primary" id="btn-add-vehicle">車両を追加</button>
+            </div>
+            <div class="list" id="vehicle-master-list"></div>
+
+            <div class="warn-text">
+              iOS Safari の通常タブと「ホーム画面に追加」のWebアプリは保存領域（localStorage）が分かれます。先にホーム画面へ追加してからデータ入力・JSON読込を行うことをおすすめします。
+            </div>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- VIEW 2: 進行中トリップ・レポートブロック一覧 -->
+    <div id="trip-view" style="display:none;">
+      <section class="card">
+        <h2>進行中の運行 (ルート・車両ロック中)</h2>
+        <div class="summary-box" id="active-trip-meta"></div>
+        <div class="row">
+          <button type="button" class="danger" id="btn-cancel-trip">Cancel trip</button>
+          <button type="button" class="primary" id="btn-new-trip" style="display:none;">New trip</button>
+        </div>
+        <div class="hint">※ 作成後は車両・ルートを変更できません。変更する場合は Cancel trip または全ブロックコピー後の New trip を使用してください。</div>
+      </section>
+
+      <section class="card">
+        <h2>報告ブロック一覧 (ワンタップコピー)</h2>
+        <div class="list" id="segments-list"></div>
+      </section>
+    </div>
+  </div>
+
+  <textarea id="copy-fallback" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "dj_ope_report_state_v1";
+      const SCHEMA_VERSION = 6;
+      const SHORT_NAME_WARN_LEN = 8;
+
+      const DEFAULT_TEMPLATES = Object.freeze({
+        inspection_start: "{plate}\n日常点検開始",
+        inspection_done: "{plate}\n日常点検完了\n{place}へ向かいます",
+        arrive_pickup: "{plate}\n{place}に到着\n待機する",
+        onboard_depart: "{plate}\nお客様乗車\n{next_place}へ向かいます",
+        arrive_dropoff: "{plate}\n{place}に到着\nお客様下車\n忘れ物なし\n営業所に戻ります",
+        at_office: "{plate}\n帰庫\nガス： {fuel}\n{carwash}\n{maintenance}入ります",
+        maintenance_done: "{plate}\n{maintenance}完了",
+        coordinator_line: "ハンドリング者に報告済み",
+        bl_line: "BLに報告済み"
+      });
+
+      const REPORT_TARGETS = new Set(["none", "coordinator", "bl"]);
+      const TARGET_APPEND_TYPES = new Set(["arrive_pickup", "onboard_depart", "arrive_dropoff"]);
+
+      function countChars(str) {
+        return Array.from(String(str || "")).length;
+      }
+
+      function normalizePlate(raw) {
+        const s = String(raw || "").trim();
+        return /^\d{4}$/.test(s) ? s : null;
+      }
+
+      function createDefaultState() {
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          vehicles: [],
+          locations: [],
+          templates: { ...DEFAULT_TEMPLATES },
+          lastSelection: {
+            vehicles: [],
+            locations: [],
+            reportTarget: "none"
+          },
+          trip: null
+        };
+      }
+
+      function normalizeState(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== "object") {
+          return base;
+        }
+
+        const vehicleSet = new Set();
+        if (Array.isArray(raw.vehicles)) {
+          for (const v of raw.vehicles) {
+            const p = normalizePlate(v);
+            if (p) vehicleSet.add(p);
+          }
+        }
+        base.vehicles = Array.from(vehicleSet);
+
+        const locMap = new Map();
+        if (Array.isArray(raw.locations)) {
+          raw.locations.forEach((item, idx) => {
+            if (!item || typeof item !== "object") return;
+            const fullName = String(item.full_name || "").trim();
+            if (!fullName) return;
+            const shortName = String(item.short_name || "").trim();
+            const id = typeof item.id === "string" && item.id ? item.id : `loc_${Date.now()}_${idx}`;
+            const lastUsedAt = Number.isFinite(Number(item.lastUsedAt)) ? Number(item.lastUsedAt) : 0;
+            if (!locMap.has(id)) {
+              locMap.set(id, { id, full_name: fullName, short_name: shortName, lastUsedAt });
+            }
+          });
+        }
+        base.locations = Array.from(locMap.values());
+
+        const rawTpl = raw.templates && typeof raw.templates === "object" ? raw.templates : {};
+        const mergedTpl = { ...DEFAULT_TEMPLATES };
+        for (const key of Object.keys(DEFAULT_TEMPLATES)) {
+          if (typeof rawTpl[key] === "string") {
+            mergedTpl[key] = rawTpl[key];
+          }
+        }
+        if (typeof rawTpl.coordinator === "string" && !rawTpl.coordinator_line) {
+          mergedTpl.coordinator_line = rawTpl.coordinator;
+        }
+        base.templates = mergedTpl;
+
+        const rawLast = raw.lastSelection && typeof raw.lastSelection === "object" ? raw.lastSelection : {};
+        const validLastVehicles = Array.isArray(rawLast.vehicles)
+          ? rawLast.vehicles.map(normalizePlate).filter((p) => p && vehicleSet.has(p))
+          : [];
+        const validLocIds = new Set(base.locations.map((l) => l.id));
+        const validLastLocs = Array.isArray(rawLast.locations)
+          ? rawLast.locations.filter((id) => typeof id === "string" && validLocIds.has(id))
+          : [];
+
+        let reportTarget = "none";
+        if (typeof rawLast.reportTarget === "string" && REPORT_TARGETS.has(rawLast.reportTarget)) {
+          reportTarget = rawLast.reportTarget;
+        } else if (rawLast.notifyCoordinator === true) {
+          reportTarget = "coordinator";
+        }
+
+        base.lastSelection = {
+          vehicles: Array.from(new Set(validLastVehicles)),
+          locations: validLastLocs,
+          reportTarget
+        };
+
+        if (raw.trip && typeof raw.trip === "object" && Array.isArray(raw.trip.segments)) {
+          base.trip = raw.trip;
+        }
+
+        base.schemaVersion = SCHEMA_VERSION;
+        return base;
+      }
+
+      let state = createDefaultState();
+
+      function loadState() {
+        try {
+          const text = localStorage.getItem(STORAGE_KEY);
+          if (!text) return createDefaultState();
+          return normalizeState(JSON.parse(text));
+        } catch (err) {
+          console.error("Failed to load state:", err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          state.schemaVersion = SCHEMA_VERSION;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.error("Failed to save state:", err);
+          showStatus("保存に失敗しました（ストレージ容量や制限を確認してください）。");
+        }
+      }
+
+      let statusTimer = null;
+      function showStatus(msg) {
+        const el = document.getElementById("status-banner");
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(statusTimer);
+        statusTimer = setTimeout(() => {
+          el.classList.remove("show");
+        }, 2800);
+      }
+
+      function getLocationDisplayName(loc) {
+        if (!loc) return "";
+        return loc.short_name && loc.short_name.trim() ? loc.short_name.trim() : loc.full_name;
+      }
+
+      function touchLocationUsed(locId) {
+        const now = Date.now();
+        state.locations = state.locations.map((l) =>
+          l.id === locId ? { ...l, lastUsedAt: now } : l
+        );
+      }
+
+      function getSortedLocationsForPicker() {
+        const q = (document.getElementById("loc-search-input").value || "").trim().toLowerCase();
+        return [...state.locations]
+          .filter((loc) => {
+            if (!q) return true;
+            return (
+              loc.full_name.toLowerCase().includes(q) ||
+              (loc.short_name && loc.short_name.toLowerCase().includes(q))
+            );
+          })
+          .sort((a, b) => (b.lastUsedAt || 0) - (a.lastUsedAt || 0));
+      }
+
+      function updateShortNameWarning() {
+        const shortVal = (document.getElementById("loc-short-input").value || "").trim();
+        const warnEl = document.getElementById("loc-short-warn");
+        const len = countChars(shortVal);
+        if (len > SHORT_NAME_WARN_LEN) {
+          warnEl.textContent = `注意: 短縮名が${len}文字あります（推奨は${SHORT_NAME_WARN_LEN}文字以内・文字数カウント）。そのまま登録も可能です。`;
+          warnEl.style.display = "block";
+        } else {
+          warnEl.style.display = "none";
+        }
+      }
+
+      function addSingleLocation() {
+        const fullInput = document.getElementById("loc-full-input");
+        const shortInput = document.getElementById("loc-short-input");
+        const fullName = (fullInput.value || "").trim();
+        const shortName = (shortInput.value || "").trim();
+
+        if (!fullName) {
+          showStatus("地点名を入力してください。");
+          fullInput.focus();
+          return;
+        }
+
+        const newLoc = {
+          id: `loc_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          full_name: fullName,
+          short_name: shortName,
+          lastUsedAt: Date.now()
+        };
+
+        state.locations.unshift(newLoc);
+        state.lastSelection.locations.push(newLoc.id);
+        fullInput.value = "";
+        shortInput.value = "";
+        updateShortNameWarning();
+        saveState();
+        renderAll();
+        showStatus(`地点「${getLocationDisplayName(newLoc)}」を追加し、ルートに追加しました。`);
+      }
+
+      function bulkAddLocations() {
+        const ta = document.getElementById("loc-bulk-textarea");
+        const lines = String(ta.value || "")
+          .split(/\r?\n/)
+          .map((line) => line.trim())
+          .filter(Boolean);
+
+        if (!lines.length) {
+          showStatus("貼り付ける地点行を入力してください。");
+          return;
+        }
+
+        let addedCount = 0;
+        const now = Date.now();
+        for (const line of lines) {
+          const parts = line.split("|");
+          const fullName = String(parts[0] || "").trim();
+          const shortName = parts.length > 1 ? String(parts.slice(1).join("|") || "").trim() : "";
+          if (!fullName) continue;
+          state.locations.unshift({
+            id: `loc_${now}_${addedCount}_${Math.random().toString(36).slice(2, 6)}`,
+            full_name: fullName,
+            short_name: shortName,
+            lastUsedAt: now
+          });
+          addedCount += 1;
+        }
+
+        if (addedCount > 0) {
+          ta.value = "";
+          saveState();
+          renderAll();
+          showStatus(`${addedCount}件の地点を一括追加しました。`);
+        } else {
+          showStatus("有効な地点行が見つかりませんでした。");
+        }
+      }
+
+      function appendLocationToRoute(locId) {
+        const loc = state.locations.find((l) => l.id === locId);
+        if (!loc) return;
+        touchLocationUsed(locId);
+        state.lastSelection.locations.push(locId);
+        saveState();
+        renderAll();
+      }
+
+      function removeRouteItemAt(index) {
+        if (index < 0 || index >= state.lastSelection.locations.length) return;
+        state.lastSelection.locations.splice(index, 1);
+        saveState();
+        renderAll();
+      }
+
+      function deleteLocationMaster(locId) {
+        const loc = state.locations.find((l) => l.id === locId);
+        if (!loc) return;
+        if (!window.confirm(`地点「${loc.full_name}」をマスタから削除しますか？`)) return;
+
+        state.locations = state.locations.filter((l) => l.id !== locId);
+        state.lastSelection.locations = state.lastSelection.locations.filter((id) => id !== locId);
+        saveState();
+        renderAll();
+        showStatus(`地点「${loc.full_name}」を削除しました。`);
+      }
+
+      function addVehicleMaster() {
+        const input = document.getElementById("vehicle-new-input");
+        const plate = normalizePlate(input.value);
+        if (!plate) {
+          showStatus("4桁の半角数字を入力してください（例: 4253）。");
+          input.focus();
+          return;
+        }
+        if (state.vehicles.includes(plate)) {
+          showStatus(`車両番号 ${plate} はすでに登録されています。`);
+          return;
+        }
+        state.vehicles.push(plate);
+        if (!state.lastSelection.vehicles.includes(plate)) {
+          state.lastSelection.vehicles.push(plate);
+        }
+        input.value = "";
+        saveState();
+        renderAll();
+        showStatus(`車両 ${plate} を登録しました。`);
+      }
+
+      function deleteVehicleMaster(plate) {
+        if (!window.confirm(`車両番号 ${plate} を削除しますか？`)) return;
+        state.vehicles = state.vehicles.filter((v) => v !== plate);
+        state.lastSelection.vehicles = state.lastSelection.vehicles.filter((v) => v !== plate);
+        saveState();
+        renderAll();
+        showStatus(`車両 ${plate} を削除しました。`);
+      }
+
+      function toggleVehicleSelection(plate) {
+        const list = state.lastSelection.vehicles;
+        const idx = list.indexOf(plate);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+        } else {
+          list.push(plate);
+        }
+        saveState();
+        renderAll();
+      }
+
+      function moveSelectedVehicle(index, delta) {
+        const list = state.lastSelection.vehicles;
+        const targetIdx = index + delta;
+        if (index < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+        const temp = list[index];
+        list[index] = list[targetIdx];
+        list[targetIdx] = temp;
+        saveState();
+        renderAll();
+      }
+
+      function setReportTarget(target) {
+        if (!REPORT_TARGETS.has(target)) return;
+        state.lastSelection.reportTarget = target;
+        saveState();
+        renderAll();
+      }
+
+      function getTargetLabel(target) {
+        if (target === "coordinator") return "ハンドリング者に報告済み";
+        if (target === "bl") return "BLに報告済み";
+        return "なし";
+      }
+
+      function getReportAppendLine(reportTarget, templates) {
+        if (reportTarget === "coordinator") return String(templates.coordinator_line || "").trim();
+        if (reportTarget === "bl") return String(templates.bl_line || "").trim();
+        return "";
+      }
+
+      function renderTemplateString(tplText, vars, appendLine) {
+        let out = String(tplText || "");
+        for (const [k, v] of Object.entries(vars)) {
+          out = out.split(`{${k}}`).join(String(v ?? ""));
+        }
+        if (appendLine) {
+          out = `${out}\n${appendLine}`;
+        }
+        return out;
+      }
+
+      function buildTripSegments({ vehicles, routePoints, reportTarget, templates, options }) {
+        const fleetPlates = vehicles.join(", ");
+        const primaryPlate = vehicles[0];
+        const firstPlace = routePoints[0].name;
+        const appendLine = TARGET_APPEND_TYPES ? getReportAppendLine(reportTarget, templates) : "";
+
+        const segments = [];
+        let seq = 1;
+
+        function pushSeg(type, label, plateText, vars, withTargetLine, isPlaceholder) {
+          const text = renderTemplateString(
+            templates[type] || "",
+            { plate: plateText, ...vars },
+            withTargetLine ? appendLine : ""
+          );
+          segments.push({
+            id: `seg_${seq}`,
+            index: seq,
+            type,
+            label,
+            text,
+            isPlaceholder: Boolean(isPlaceholder),
+            manualText: null,
+            copied: false
+          });
+          seq += 1;
+        }
+
+        // 1. inspection_start
+        pushSeg("inspection_start", "1. 点検開始", fleetPlates, {}, false, false);
+
+        // 2. inspection_done (向かう最初の地点は第1地点)
+        pushSeg(
+          "inspection_done",
+          "2. 点検完了・出発",
+          fleetPlates,
+          { place: firstPlace },
+          false,
+          false
+        );
+
+        // 3..: 地点ごとの到着・乗車出発・降車到着 (末尾は降車地、それ以前は乗車地)
+        const lastIdx = routePoints.length - 1;
+        for (let i = 0; i < lastIdx; i += 1) {
+          const cur = routePoints[i];
+          const next = routePoints[i + 1];
+
+          pushSeg(
+            "arrive_pickup",
+            `${seq}. ${cur.name} 到着・待機`,
+            fleetPlates,
+            { place: cur.name },
+            true,
+            cur.isPlaceholder
+          );
+
+          pushSeg(
+            "onboard_depart",
+            `${seq}. 乗車・${next.name} へ出発`,
+            fleetPlates,
+            { place: cur.name, next_place: next.name },
+            true,
+            cur.isPlaceholder || next.isPlaceholder
+          );
+        }
+
+        const dropoff = routePoints[lastIdx];
+        pushSeg(
+          "arrive_dropoff",
+          `${seq}. ${dropoff.name} 到着・降車・帰庫へ`,
+          fleetPlates,
+          { place: dropoff.name },
+          true,
+          dropoff.isPlaceholder
+        );
+
+        // +1. at_office (主報告車両のみ)
+        pushSeg(
+          "at_office",
+          `${seq}. 帰庫報告 (主車両)`,
+          primaryPlate,
+          {
+            fuel: options.fuel,
+            carwash: options.carwash,
+            maintenance: options.maintenance
+          },
+          false,
+          false
+        );
+
+        // +2. maintenance_done (主報告車両のみ)
+        pushSeg(
+          "maintenance_done",
+          `${seq}. メンテ完了報告 (主車両)`,
+          primaryPlate,
+          {
+            maintenance: options.maintenance
+          },
+          false,
+          false
+        );
+
+        return segments;
+      }
+
+      function createTripFromSelection() {
+        const plates = [...state.lastSelection.vehicles];
+        const rawLocIds = [...state.lastSelection.locations];
+
+        if (!plates.length) {
+          showStatus("車両を1台以上選択してください。");
+          return;
+        }
+        if (!rawLocIds.length) {
+          showStatus("地点を1つ以上選択してください。");
+          return;
+        }
+
+        const selectedLocs = rawLocIds
+          .map((id) => state.locations.find((l) => l.id === id))
+          .filter(Boolean);
+
+        if (!selectedLocs.length) {
+          showStatus("有効な地点が見つかりません。");
+          return;
+        }
+
+        for (const loc of selectedLocs) {
+          touchLocationUsed(loc.id);
+        }
+
+        const routePoints = selectedLocs.map((loc) => ({
+          id: loc.id,
+          name: getLocationDisplayName(loc),
+          isPlaceholder: false
+        }));
+
+        if (routePoints.length === 1) {
+          routePoints.push({
+            id: "__placeholder_b__",
+            name: "B",
+            isPlaceholder: true
+          });
+        }
+
+        const reportTarget = state.lastSelection.reportTarget;
+        const options = {
+          fuel: "2/4",
+          carwash: "洗車：要",
+          maintenance: "メンテナンス"
+        };
+
+        const segments = buildTripSegments({
+          vehicles: plates,
+          routePoints,
+          reportTarget,
+          templates: state.templates,
+          options
+        });
+
+        state.trip = {
+          createdAt: Date.now(),
+          vehicles: plates,
+          primaryVehicle: plates[0],
+          routePoints,
+          reportTarget,
+          options,
+          segments
+        };
+
+        saveState();
+        renderAll();
+        showStatus(`レポートブロック（全${segments.length}件）を作成しました。`);
+      }
+
+      function cancelActiveTrip() {
+        if (!state.trip) return;
+        if (!window.confirm("現在のトリップをキャンセルして作成画面に戻りますか？")) return;
+        state.trip = null;
+        saveState();
+        renderAll();
+        showStatus("トリップをキャンセルしました。");
+      }
+
+      function startNewTrip() {
+        if (!state.trip) return;
+        state.trip = null;
+        saveState();
+        renderAll();
+        showStatus("新規トリップの準備ができました。");
+      }
+
+      function copyWithFallback(text) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          return navigator.clipboard.writeText(text).then(
+            () => true,
+            () => execCommandCopy(text)
+          );
+        }
+        return Promise.resolve(execCommandCopy(text));
+      }
+
+      function execCommandCopy(text) {
+        const ta = document.getElementById("copy-fallback");
+        if (!ta) return false;
+        ta.value = text;
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        try {
+          return document.execCommand("copy");
+        } catch (err) {
+          console.error("execCommand copy failed:", err);
+          return false;
+        }
+      }
+
+      async function handleCopySegment(segmentId) {
+        if (!state.trip || !Array.isArray(state.trip.segments)) return;
+        const seg = state.trip.segments.find((s) => s.id === segmentId);
+        if (!seg) return;
+
+        const isUneditedPlaceholder = seg.isPlaceholder && !seg.manualText;
+        if (isUneditedPlaceholder) {
+          const ok = window.confirm(
+            "仮地点「B」が未修正のままです。このままコピーしますか？"
+          );
+          if (!ok) return;
+        }
+
+        const payload = seg.manualText !== null && seg.manualText !== undefined ? seg.manualText : seg.text;
+        const copiedOk = await copyWithFallback(payload);
+        if (!copiedOk) {
+          showStatus("コピーに失敗しました。手動で選択してコピーしてください。");
+          return;
+        }
+
+        seg.copied = true;
+        saveState();
+        renderTripView();
+        showStatus(`${seg.label} をコピーしました。`);
+      }
+
+      function renderLocations() {
+        const pickerEl = document.getElementById("location-master-list");
+        const routeEl = document.getElementById("selected-route-list");
+        const candidates = getSortedLocationsForPicker();
+
+        pickerEl.innerHTML = "";
+        if (!candidates.length) {
+          const empty = document.createElement("div");
+          empty.className = "hint";
+          empty.textContent = "該当する地点がありません。上の入力欄から追加してください。";
+          pickerEl.appendChild(empty);
+        } else {
+          for (const loc of candidates) {
+            const row = document.createElement("div");
+            row.className = "item";
+
+            const main = document.createElement("div");
+            main.className = "item-main";
+            main.title = "タップしてルートに追加";
+            main.addEventListener("click", () => appendLocationToRoute(loc.id));
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = getLocationDisplayName(loc);
+
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            const shortInfo = loc.short_name ? `短縮: ${loc.short_name}` : "短縮なし";
+            sub.textContent = `${loc.full_name}（${shortInfo}）— タップで追加`;
+
+            main.appendChild(title);
+            main.appendChild(sub);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "danger icon-btn";
+            delBtn.textContent = "削除";
+            delBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              deleteLocationMaster(loc.id);
+            });
+
+            row.appendChild(main);
+            row.appendChild(delBtn);
+            pickerEl.appendChild(row);
+          }
+        }
+
+        const routeIds = state.lastSelection.locations;
+        routeEl.innerHTML = "";
+        if (!routeIds.length) {
+          const empty = document.createElement("div");
+          empty.className = "hint";
+          empty.textContent = "まだ地点が選択されていません（1地点以上で作成可能）。";
+          routeEl.appendChild(empty);
+        } else {
+          routeIds.forEach((id, idx) => {
+            const loc = state.locations.find((l) => l.id === id);
+            if (!loc) return;
+            const isLast = idx === routeIds.length - 1;
+
+            const row = document.createElement("div");
+            row.className = "item selected";
+
+            const left = document.createElement("div");
+            left.className = "item-main";
+            left.style.cursor = "default";
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = `${idx + 1}. ${getLocationDisplayName(loc)}`;
+
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            sub.textContent = isLast ? "終点（降車地）" : "経由／乗車地";
+
+            left.appendChild(title);
+            left.appendChild(sub);
+
+            const remBtn = document.createElement("button");
+            remBtn.type = "button";
+            remBtn.className = "icon-btn";
+            remBtn.textContent = "外す";
+            remBtn.addEventListener("click", () => removeRouteItemAt(idx));
+
+            row.appendChild(left);
+            row.appendChild(remBtn);
+            routeEl.appendChild(row);
+          });
+        }
+      }
+
+      function renderVehicles() {
+        const selectEl = document.getElementById("vehicle-select-list");
+        const orderedEl = document.getElementById("ordered-vehicle-list");
+        const masterEl = document.getElementById("vehicle-master-list");
+        const selectedPlates = state.lastSelection.vehicles;
+
+        selectEl.innerHTML = "";
+        masterEl.innerHTML = "";
+
+        if (!state.vehicles.length) {
+          const empty1 = document.createElement("div");
+          empty1.className = "hint";
+          empty1.textContent = "登録済み車両がありません。下の「4. 設定」から4桁番号を追加してください。";
+          selectEl.appendChild(empty1);
+
+          const empty2 = document.createElement("div");
+          empty2.className = "hint";
+          empty2.textContent = "車両未登録";
+          masterEl.appendChild(empty2);
+        } else {
+          for (const plate of state.vehicles) {
+            const isSelected = selectedPlates.includes(plate);
+
+            const row = document.createElement("div");
+            row.className = `item${isSelected ? " selected" : ""}`;
+
+            const main = document.createElement("div");
+            main.className = "item-main";
+            main.addEventListener("click", () => toggleVehicleSelection(plate));
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = plate;
+
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            sub.textContent = isSelected ? "選択中（タップで解除）" : "未選択（タップで選択）";
+
+            main.appendChild(title);
+            main.appendChild(sub);
+
+            const badge = document.createElement("span");
+            badge.className = `badge${isSelected ? " primary-badge" : ""}`;
+            badge.textContent = isSelected ? "対象" : "OFF";
+
+            row.appendChild(main);
+            row.appendChild(badge);
+            selectEl.appendChild(row);
+
+            const mRow = document.createElement("div");
+            mRow.className = "item";
+
+            const mTitle = document.createElement("div");
+            mTitle.className = "item-title";
+            mTitle.textContent = plate;
+
+            const mDel = document.createElement("button");
+            mDel.type = "button";
+            mDel.className = "danger icon-btn";
+            mDel.textContent = "削除";
+            mDel.addEventListener("click", () => deleteVehicleMaster(plate));
+
+            mRow.appendChild(mTitle);
+            mRow.appendChild(mDel);
+            masterEl.appendChild(mRow);
+          }
+        }
+
+        orderedEl.innerHTML = "";
+        if (!selectedPlates.length) {
+          const empty = document.createElement("div");
+          empty.className = "hint";
+          empty.textContent = "車両を1台以上選択してください。";
+          orderedEl.appendChild(empty);
+        } else {
+          selectedPlates.forEach((plate, idx) => {
+            const row = document.createElement("div");
+            row.className = "item";
+
+            const info = document.createElement("div");
+            info.className = "item-main";
+            info.style.cursor = "default";
+
+            const title = document.createElement("div");
+            title.className = "item-title";
+            title.textContent = `${idx + 1}. ${plate}`;
+
+            const sub = document.createElement("div");
+            sub.className = "item-sub";
+            sub.textContent = idx === 0 ? "主報告車両（帰庫・メンテ報告対象）" : "同行車両";
+
+            info.appendChild(title);
+            info.appendChild(sub);
+
+            const controls = document.createElement("div");
+            controls.className = "row";
+            controls.style.marginTop = "0";
+
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "icon-btn";
+            upBtn.textContent = "↑";
+            upBtn.disabled = idx === 0;
+            upBtn.ariaLabel = `${plate} を上へ移動`;
+            upBtn.addEventListener("click", () => moveSelectedVehicle(idx, -1));
+
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "icon-btn";
+            downBtn.textContent = "↓";
+            downBtn.disabled = idx === selectedPlates.length - 1;
+            downBtn.ariaLabel = `${plate} を下へ移動`;
+            downBtn.addEventListener("click", () => moveSelectedVehicle(idx, 1));
+
+            controls.appendChild(upBtn);
+            controls.appendChild(downBtn);
+
+            row.appendChild(info);
+            row.appendChild(controls);
+            orderedEl.appendChild(row);
+          });
+        }
+      }
+
+      function renderReportTargetButtons() {
+        const current = state.lastSelection.reportTarget;
+        const buttons = document.querySelectorAll("#report-target-group button[data-target]");
+        buttons.forEach((btn) => {
+          const isActive = btn.dataset.target === current;
+          btn.classList.toggle("active-choice", isActive);
+          btn.setAttribute("aria-pressed", String(isActive));
+        });
+      }
+
+      function renderSummary() {
+        const box = document.getElementById("trip-summary-box");
+        const plates = state.lastSelection.vehicles;
+        const locNames = state.lastSelection.locations
+          .map((id) => state.locations.find((l) => l.id === id))
+          .filter(Boolean)
+          .map(getLocationDisplayName);
+
+        const primaryPlate = plates.length ? plates[0] : "未選択";
+        const allPlatesText = plates.length ? plates.join(", ") : "未選択";
+        const routeText = locNames.length
+          ? locNames.length === 1
+            ? `${locNames[0]} → [仮地点 B]`
+            : locNames.join(" → ")
+          : "未選択";
+        const estSegments = locNames.length >= 2 ? 2 * locNames.length + 3 : locNames.length === 1 ? 7 : 0;
+
+        box.innerHTML = "";
+        const lines = [
+          `対象車両: ${allPlatesText}（主報告車両: ${primaryPlate}）`,
+          `ルート: ${routeText}`,
+          `報告先: ${getTargetLabel(state.lastSelection.reportTarget)}`,
+          `ブロック数: ${estSegments > 0 ? `${estSegments} ブロック` : "条件未達"}`
+        ];
+        for (const text of lines) {
+          const p = document.createElement("p");
+          p.textContent = text;
+          box.appendChild(p);
+        }
+      }
+
+      function renderTripView() {
+        const setupView = document.getElementById("setup-view");
+        const tripView = document.getElementById("trip-view");
+
+        if (!state.trip) {
+          setupView.style.display = "block";
+          tripView.style.display = "none";
+          return;
+        }
+
+        setupView.style.display = "none";
+        tripView.style.display = "block";
+
+        const trip = state.trip;
+        const metaBox = document.getElementById("active-trip-meta");
+        const routeText = (trip.routePoints || [])
+          .map((pt) => (pt.isPlaceholder ? `${pt.name} (仮)` : pt.name))
+          .join(" → ");
+
+        metaBox.innerHTML = "";
+        const metaLines = [
+          `対象車両: ${trip.vehicles.join(", ")}（主報告車両: ${trip.primaryVehicle}）`,
+          `確定ルート: ${routeText}`,
+          `報告先: ${getTargetLabel(trip.reportTarget)}`
+        ];
+        for (const line of metaLines) {
+          const p = document.createElement("p");
+          p.textContent = line;
+          metaBox.appendChild(p);
+        }
+
+        const nextIndex = trip.segments.findIndex((s) => !s.copied);
+        const allCopied = trip.segments.length > 0 && nextIndex === -1;
+
+        const newTripBtn = document.getElementById("btn-new-trip");
+        newTripBtn.style.display = allCopied ? "inline-flex" : "none";
+
+        const listEl = document.getElementById("segments-list");
+        listEl.innerHTML = "";
+
+        trip.segments.forEach((seg, idx) => {
+          const isNext = idx === nextIndex;
+          const isPlaceholderWarn = seg.isPlaceholder && !seg.manualText;
+
+          const card = document.createElement("div");
+          card.className = "segment-card";
+          if (seg.copied) {
+            card.classList.add("copied-segment");
+          } else if (isNext) {
+            card.classList.add("next-segment");
+          }
+          if (isPlaceholderWarn) {
+            card.classList.add("placeholder-warn");
+          }
+
+          const header = document.createElement("div");
+          header.className = "segment-header";
+
+          const title = document.createElement("div");
+          title.className = "segment-title";
+          title.textContent = seg.label;
+
+          const badges = document.createElement("div");
+          badges.className = "row";
+          badges.style.marginTop = "0";
+
+          if (isPlaceholderWarn) {
+            const bWarn = document.createElement("span");
+            bWarn.className = "badge warn-badge";
+            bWarn.textContent = "仮地点B未修正";
+            badges.appendChild(bWarn);
+          }
+
+          if (seg.copied) {
+            const bCopied = document.createElement("span");
+            bCopied.className = "badge copied-badge";
+            bCopied.textContent = "コピー済み";
+            badges.appendChild(bCopied);
+          } else if (isNext) {
+            const bNext = document.createElement("span");
+            bNext.className = "badge next-badge";
+            bNext.textContent = "次のブロック";
+            badges.appendChild(bNext);
+          }
+
+          header.appendChild(title);
+          header.appendChild(badges);
+
+          const contentText = seg.manualText !== null && seg.manualText !== undefined ? seg.manualText : seg.text;
+          const preview = document.createElement("div");
+          preview.className = "segment-preview";
+          preview.textContent = contentText;
+
+          const actions = document.createElement("div");
+          actions.className = "row";
+
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = seg.copied ? "" : "primary";
+          copyBtn.textContent = seg.copied ? "再コピー" : "コピー";
+          copyBtn.addEventListener("click", () => handleCopySegment(seg.id));
+
+          actions.appendChild(copyBtn);
+
+          card.appendChild(header);
+          card.appendChild(preview);
+          card.appendChild(actions);
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderLocations();
+        renderVehicles();
+        renderReportTargetButtons();
+        renderSummary();
+        renderTripView();
+      }
+
+      function bindEvents() {
+        document.getElementById("btn-add-loc").addEventListener("click", addSingleLocation);
+        document.getElementById("loc-full-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addSingleLocation();
+        });
+        document.getElementById("loc-short-input").addEventListener("input", updateShortNameWarning);
+        document.getElementById("loc-short-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addSingleLocation();
+        });
+        document.getElementById("loc-search-input").addEventListener("input", renderLocations);
+        document.getElementById("btn-bulk-add-loc").addEventListener("click", bulkAddLocations);
+
+        document.getElementById("btn-add-vehicle").addEventListener("click", addVehicleMaster);
+        document.getElementById("vehicle-new-input").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addVehicleMaster();
+        });
+
+        document.getElementById("report-target-group").addEventListener("click", (e) => {
+          const btn = e.target.closest("button[data-target]");
+          if (!btn) return;
+          setReportTarget(btn.dataset.target);
+        });
+
+        document.getElementById("btn-create-trip").addEventListener("click", createTripFromSelection);
+        document.getElementById("btn-cancel-trip").addEventListener("click", cancelActiveTrip);
+        document.getElementById("btn-new-trip").addEventListener("click", startNewTrip);
+      }
+
+      state = loadState();
+      saveState();
+      bindEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
